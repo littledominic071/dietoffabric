@@ -2,7 +2,11 @@ package dominic.dietoffabric;
 
 import net.fabricmc.api.ModInitializer;
 
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import org.slf4j.Logger;
@@ -13,8 +17,14 @@ import java.util.UUID;
 public class Dietoffabric implements ModInitializer {
 
 	public static final String MOD_ID = "dietoffabric";
-	public static final HashMap<UUID, PlayerDiet> playerDiets = new HashMap<>();
 	public static final HashMap<Item, FoodNutrition> foodnutritions = new HashMap<>();
+
+	public static final AttachmentType<PlayerDiet> DIET_DATA = AttachmentRegistry.<PlayerDiet>builder()
+			.persistent(PlayerDiet.CODEC)
+			.copyOnDeath()
+			// Changed .of to .fromNamespaceAndPath
+			.buildAndRegister(Identifier.fromNamespaceAndPath(MOD_ID, "diet_stats"));
+
 
 	// This logger is used to write text to the console and the log file.
 	// It is considered best practice to use your mod id as the logger's name.
@@ -31,15 +41,16 @@ public class Dietoffabric implements ModInitializer {
 		registerFoods();
 
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
-			UUID uuid = handler.getPlayer().getUUID();
+			ServerPlayer player = handler.getPlayer();
 
-			if (!playerDiets.containsKey(uuid)) {
-				// Create new diet stats for a new player
-				playerDiets.put(uuid, new PlayerDiet(handler.getPlayer()));
-				playerDiets.get(uuid).updateHealth();
-			} else {
-				playerDiets.get(uuid).updatePlr(handler.getPlayer());
-				playerDiets.get(uuid).updateHealth();
+			PlayerDiet diet = player.getAttached(Dietoffabric.DIET_DATA);
+
+			if (diet != null) {
+				diet.updatePlr(player);
+				diet.updateHealth();
+
+				// 3. Crucial: 'setAttached' marks the data as "changed" so it saves later
+				player.setAttached(Dietoffabric.DIET_DATA, diet);
 			}
 		});
 

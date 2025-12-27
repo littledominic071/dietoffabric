@@ -23,15 +23,21 @@ public abstract class EatingMixin {
         if (user instanceof ServerPlayer player && !level.isClientSide()) {
 
             // Access your HashMap using the Player's UUID
-            PlayerDiet diet = Dietoffabric.playerDiets.get(player.getUUID());
 
-            if (diet != null && stack.get(DataComponents.FOOD) != null) {
-                // Logic: Check what was eaten and update the HashMap
-                String itemName = stack.getItem().toString();
-                System.out.println(player.getName().getString() + " ate: " + itemName);
+            PlayerDiet diet = player.getAttached(Dietoffabric.DIET_DATA);
+            if (diet == null) {
+                diet = new PlayerDiet(player);
+                // This attaches it permanently so it won't be null again
+                player.setAttached(Dietoffabric.DIET_DATA, diet);
+            }
+
+            if (stack.get(DataComponents.FOOD) != null) {
 
                 if (Dietoffabric.foodnutritions.containsKey(stack.getItem())) {
+                    diet.updatePlr(player);
                     diet.update(Dietoffabric.foodnutritions.get(stack.getItem()));
+                    player.setAttached(Dietoffabric.DIET_DATA, diet);
+                    diet.sendActionbarUpdate();
                 }
 
             }
