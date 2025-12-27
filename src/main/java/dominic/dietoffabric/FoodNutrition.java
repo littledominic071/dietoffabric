@@ -1,10 +1,10 @@
 package dominic.dietoffabric;
 
 public class FoodNutrition {
-    private double protein;
-    private double veggie;
-    private double fruit;
-    private double grain;
+    private final double protein;
+    private final double veggie;
+    private final double fruit;
+    private final double grain;
 
     public FoodNutrition() {
         protein = 0;
