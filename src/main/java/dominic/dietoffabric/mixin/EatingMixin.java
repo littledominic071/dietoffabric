@@ -16,18 +16,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(Item.class)
 public abstract class EatingMixin {
 
-    // Target the method that actually handles the "finish" logic
     @Inject(method = "finishUsingItem", at = @At("HEAD"))
     private void onFinishEating(ItemStack stack, Level level, LivingEntity user, CallbackInfoReturnable<ItemStack> cir) {
-        // Check if the entity eating is a player and we are on the server
         if (user instanceof ServerPlayer player && !level.isClientSide()) {
 
-            // Access your HashMap using the Player's UUID
 
             PlayerDiet diet = player.getAttached(Dietoffabric.DIET_DATA);
             if (diet == null) {
                 diet = new PlayerDiet(player);
-                // This attaches it permanently so it won't be null again
                 player.setAttached(Dietoffabric.DIET_DATA, diet);
             }
 
